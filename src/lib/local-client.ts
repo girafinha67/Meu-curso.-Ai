@@ -379,6 +379,13 @@ function fnCompleteLesson(db: LocalDB, user: Row, body: any) {
   if (!enrolled) return { error: 'Você não está matriculado neste curso.' }
 
   const rules = setting(db, 'unlock_rules') ?? { min_score_percent: 60, require_all_questions: true }
+  if (body?.reset) {
+    if (db.lesson_progress.some((p) => p.user_id === user.id && p.lesson_id === lessonId && p.completed)) return { error: 'Aula já concluída.' }
+    const mine = (a: Row) => a.user_id === user.id && a.lesson_id === lessonId
+    incrementXp(db, user.id, -10 * db.answers.filter(mine).length)
+    db.answers = db.answers.filter((a) => !mine(a))
+    return { reset: true }
+  }
   const questions = db.questions.filter((q) => q.lesson_id === lessonId && q.is_active)
   const totalQuestions = questions.length
   const maxScore = questions.reduce((s, q) => s + q.points, 0)
@@ -559,7 +566,7 @@ export function createLocalClient(): any {
         else if (name === 'create-checkout') data = fnCreateCheckout(db, user)
         else return { data: null, error: { message: `Função ${name} indisponível no modo local` } }
         saveDB()
-        if (data?.error && name !== 'submit-answer') return { data, error: { message: data.error } }
+        if (data?.error) return { data, error: { message: data.error } }
         return { data, error: null }
       },
     },

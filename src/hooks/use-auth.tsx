@@ -44,15 +44,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false)
     })
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      // adiado: chamar o Supabase dentro deste callback trava o cliente
       setSession(newSession)
       setUser(newSession?.user ?? null)
+      setTimeout(async () => {
+      if (!mounted) return
       if (newSession?.user) {
         await loadProfileAndRole(newSession.user.id)
       } else {
         setProfile(null)
         setRole(null)
       }
+      }, 0)
     })
 
     return () => {

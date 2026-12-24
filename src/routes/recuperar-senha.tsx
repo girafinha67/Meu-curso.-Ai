@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { KeyRound, CheckCircle2 } from 'lucide-react'
-import { supabase } from '@/lib/supabase'
+import { supabase, supabaseConfigured } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -11,6 +11,21 @@ export const Route = createFileRoute('/recuperar-senha')({
 })
 
 function RecoverPasswordPage() {
+  if (!supabaseConfigured) {
+    return (
+      <div className="mx-auto max-w-md p-6 text-center">
+        <h1 className="text-xl font-bold">Recuperar senha</h1>
+        <p className="mt-3 text-muted-foreground">
+          No modo demonstração não há envio de e-mail. A recuperação funciona quando o Supabase está configurado.
+        </p>
+        <Link to="/login" className="mt-4 inline-block underline">Voltar para o login</Link>
+      </div>
+    )
+  }
+  return <RecoverForm />
+}
+
+function RecoverForm() {
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
@@ -19,7 +34,7 @@ function RecoverPasswordPage() {
     e.preventDefault()
     setLoading(true)
     await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${import.meta.env.VITE_APP_URL || window.location.origin}/perfil`,
+      redirectTo: `${import.meta.env.VITE_APP_URL || window.location.origin}/redefinir-senha`,
     })
     setLoading(false)
     // Sempre mostramos sucesso, mesmo se o e-mail não existir — evita enumeração de contas.

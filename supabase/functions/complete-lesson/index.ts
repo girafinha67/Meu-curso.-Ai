@@ -11,7 +11,7 @@ Deno.serve(async (req: Request) => {
     const { user, admin } = await getAuthenticatedUser(req)
     if (!user) return json({ error: 'Não autenticado.' }, 401)
 
-    const { lessonId } = await req.json()
+    const { lessonId, reset } = await req.json()
     if (!lessonId) return json({ error: 'Requisição inválida.' }, 400)
 
     const { data: lesson } = await admin.from('lessons').select('*').eq('id', lessonId).maybeSingle()
@@ -25,6 +25,15 @@ Deno.serve(async (req: Request) => {
       .eq('status', 'active')
       .maybeSingle()
     if (!enrollment) return json({ error: 'Você não está matriculado neste curso.' }, 403)
+
+    // Refazer exercícios: só em aula ainda não concluída; devolve o XP das respostas apagadas
+    if (reset) {
+      if (await isLessonAlreadyCompleted(admin, user.id, lessonId)) return json({ error: 'Aula já concluída.' }, 409)
+      const { data: removed, error } = await admin.from('answers').delete().eq('user_id', user.id).eq('lesson_id', lessonId).select('id')
+      if (error) throw error
+      if (removed?.length) await admin.rpc('increment_user_xp', { p_user_id: user.id, p_amount: -10 * removed.length })
+      return json({ reset: true })
+    }
 
     const { data: rulesRow } = await admin.from('site_settings').select('value').eq('key', 'unlock_rules').maybeSingle()
     const rules = (rulesRow?.value as any) ?? { min_score_percent: 60, require_all_questions: true, require_content_viewed: true }

@@ -1,11 +1,11 @@
-import { useState } from 'react'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
+import { createFileRoute, Link, Navigate } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight, Clock, ArrowLeft, Sparkles } from 'lucide-react'
 import { RequireAuth } from '@/components/auth-guard'
 import { AppShell } from '@/components/app-shell'
 import { useLessonDetail } from '@/hooks/use-lesson-detail'
 import { useCourse, useLessons } from '@/hooks/use-course'
-import { useCourseProgress, useLessonProgressList, useCertificate } from '@/hooks/use-progress'
+import { useCourseProgress, useLessonProgressList, useCertificate, useIsEnrolled } from '@/hooks/use-progress'
 import { useAuth } from '@/hooks/use-auth'
 import { LessonBlockRenderer } from '@/components/course/lesson-block-renderer'
 import { LessonSidebar } from '@/components/course/lesson-sidebar'
@@ -23,14 +23,19 @@ import { useQueryClient } from '@tanstack/react-query'
 export const Route = createFileRoute('/aula/$lessonId')({
   component: () => (
     <RequireAuth>
-      <LessonPage />
+      <LessonRoute />
     </RequireAuth>
   ),
 })
 
-function LessonPage() {
+// a key zera o estado (quiz, tela de conclusão) ao trocar de aula
+function LessonRoute() {
   const { lessonId } = Route.useParams()
-  const { user } = useAuth()
+  return <LessonPage key={lessonId} lessonId={lessonId} />
+}
+
+function LessonPage({ lessonId }: { lessonId: string }) {
+  const { user, isAdmin } = useAuth()
   const queryClient = useQueryClient()
 
   const { data, isLoading, error, refetch } = useLessonDetail(lessonId)
@@ -39,6 +44,10 @@ function LessonPage() {
   const { data: progressList } = useLessonProgressList(user?.id)
   const { data: courseProgress } = useCourseProgress(course?.id)
   const { data: hydratedAnswers, isLoading: loadingAnswers } = useLessonAnswers(lessonId, user?.id)
+  const { data: certificate } = useCertificate(user?.id, course?.id)
+  const { data: enrolled, isLoading: loadingEnrollment } = useIsEnrolled(course?.id)
+  const [attempt, setAttempt] = useState(0)
+  const [canRetry, setCanRetry] = useState(false)
   const [xpToast, setXpToast] = useState<number | null>(null)
 
   function handleXpEarned(amount: number) {
@@ -52,7 +61,7 @@ function LessonPage() {
   const [completionError, setCompletionError] = useState<string | null>(null)
 
   // Marca conteúdo como visualizado (melhor esforço — backend valida via RLS)
-  useState(() => {
+  useEffect(() => {
     if (user) {
       supabase
         .from('lesson_progress')
@@ -62,7 +71,20 @@ function LessonPage() {
         )
         .then(() => {})
     }
-  })
+  }, [user?.id, lessonId])
+
+  async function handleRetry() {
+    setSubmitting(true)
+    const { error } = await supabase.functions.invoke('complete-lesson', { body: { lessonId, reset: true } })
+    setSubmitting(false)
+    if (error) return setCompletionError('Não foi possível reiniciar os exercícios. Tente novamente.')
+    await queryClient.resetQueries({ queryKey: ['lesson_answers', lessonId] })
+    setCompletionError(null)
+    setCanRetry(false)
+    setAttempt((a) => a + 1)
+  }
+
+  if (course && !loadingEnrollment && enrolled === false && !isAdmin) return <Navigate to="/checkout" />
 
   if (isLoading) {
     return (
@@ -88,7 +110,6 @@ function LessonPage() {
   const prevLesson = index > 0 ? allLessons?.[index - 1] : null
   const nextLessonInList = index >= 0 ? allLessons?.[index + 1] : null
 
-  const { data: certificate } = useCertificate(user?.id, course?.id)
 
   async function handleFinishLesson() {
     setSubmitting(true)
@@ -96,6 +117,7 @@ function LessonPage() {
     try {
       const result = await completeLesson(lessonId)
       if (!result.completed) {
+        setCanRetry(result.reason === 'min_score_not_met')
         setCompletionError(
           result.reason === 'min_score_not_met'
             ? 'Você ainda não atingiu a nota mínima. Revise as questões e tente novamente.'
@@ -215,6 +237,7 @@ function LessonPage() {
                 </div>
               ) : (
                 <Quiz
+                  key={attempt}
                   questions={questions}
                   lessonId={lessonId}
                   initialAnswers={hydratedAnswers ?? {}}
@@ -233,6 +256,11 @@ function LessonPage() {
             )}
 
             {completionError && <div className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-danger">{completionError}</div>}
+            {canRetry && (
+              <Button variant="outline" className="mt-3" onClick={handleRetry} loading={submitting}>
+                Refazer exercícios
+              </Button>
+            )}
 
             {!alreadyCompleted && (
               <Button size="lg" className="mt-6 w-full sm:w-auto" onClick={handleFinishLesson} loading={submitting}>
