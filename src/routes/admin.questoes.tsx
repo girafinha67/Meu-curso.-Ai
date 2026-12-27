@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2, Plus } from 'lucide-react'
 import { RequireAdmin } from '@/components/auth-guard'
 import { AdminShell } from '@/components/admin/admin-shell'
-import { supabase } from '@/lib/supabase'
+import { supabase, supabaseConfigured } from '@/lib/supabase'
 import { useCourse, useLessons } from '@/hooks/use-course'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -33,13 +33,12 @@ function AdminQuestionsPage() {
     queryKey: ['admin_questions', lessonId],
     enabled: !!lessonId,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('questions')
-        .select('*, question_options(*)')
-        .eq('lesson_id', lessonId)
-        .order('position')
+      // No Supabase o gabarito não é legível direto pela tabela: o admin usa a RPC admin_questions.
+      const { data, error } = supabaseConfigured
+        ? await supabase.rpc('admin_questions', { _lesson_id: lessonId } as never)
+        : await supabase.from('questions').select('*, question_options(*)').eq('lesson_id', lessonId).order('position')
       if (error) throw error
-      return data ?? []
+      return (data ?? []) as any[]
     },
   })
 

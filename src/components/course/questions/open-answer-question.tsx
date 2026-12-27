@@ -65,7 +65,7 @@ export function OpenAnswerQuestion({
             onChange={(e) => setText(e.target.value)}
             placeholder="Escreva sua resposta com suas próprias palavras..."
           />
-          <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
+          <div className="mt-1 flex items-start justify-between gap-3 text-xs text-muted-foreground">
             <span>Sua resposta é avaliada por IA — não precisa ser idêntica a nenhum texto modelo.</span>
             <span>
               {text.length}/{MAX_CHARS}
@@ -79,7 +79,7 @@ export function OpenAnswerQuestion({
             </div>
           )}
 
-          <Button className="mt-3" onClick={handleSubmit} loading={loading} disabled={text.trim().length < 10}>
+          <Button className="mt-3 w-full sm:w-auto" onClick={handleSubmit} loading={loading} disabled={text.trim().length < 10}>
             Enviar para avaliação
           </Button>
         </>

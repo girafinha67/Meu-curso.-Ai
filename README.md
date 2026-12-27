@@ -1,4 +1,4 @@
-# SitesIA — Plataforma de Curso (Criação e Venda de Sites com IA)
+# Dex.ai sites — Plataforma de Curso (Criação e Venda de Sites com IA)
 
 Plataforma completa (frontend + backend + banco de dados + auth + pagamento +
 IA + painel admin) para vender e hospedar um curso online.
@@ -9,8 +9,8 @@ IA + painel admin) para vender e hospedar um curso online.
 ## Estado atual
 
 - ✅ Banco de dados criado e populado (7 aulas completas) em um projeto
-  Supabase **próprio e independente**: `osygkvldmhmjxdanevwq`
-  (`https://osygkvldmhmjxdanevwq.supabase.co`).
+  Supabase **próprio e independente**: `mqfgttlpwzaqbnaaixuc`
+  (`https://mqfgttlpwzaqbnaaixuc.supabase.co`).
 - ✅ 4 Edge Functions escritas **e já publicadas/ativas** nesse projeto:
   `submit-answer`, `complete-lesson`, `create-checkout`, `payment-webhook`.
 - ✅ Frontend completo: landing, autenticação, dashboard, aula com quiz (4
@@ -41,7 +41,7 @@ Já preenchido com os valores do projeto Supabase criado para você:
 
 ### Backend / Edge Functions (secrets do Supabase — **nunca no `.env` do frontend**)
 Configure em Supabase Dashboard → Project Settings → Edge Functions → Secrets
-(ou via CLI: `supabase secrets set NOME=valor --project-ref osygkvldmhmjxdanevwq`):
+(ou via CLI: `supabase secrets set NOME=valor --project-ref mqfgttlpwzaqbnaaixuc`):
 
 | Variável | Para quê | Obrigatória? |
 |---|---|---|
@@ -59,7 +59,7 @@ Configure em Supabase Dashboard → Project Settings → Edge Functions → Secr
 O schema completo (tabelas, RLS, funções) e o seed das 7 aulas já foram
 aplicados via migrations no projeto Supabase. Se precisar recriar em outro
 projeto, os arquivos SQL aplicados estão documentados no histórico de
-migrations do projeto `osygkvldmhmjxdanevwq` (schema → RLS → seed).
+migrations do projeto `mqfgttlpwzaqbnaaixuc` (schema → RLS → seed).
 
 Tabelas principais: `profiles`, `user_roles`, `courses`, `enrollments`,
 `lessons`, `lesson_blocks`, `questions`, `question_options`, `answers`,
@@ -84,7 +84,7 @@ on conflict do nothing;
 ## 5. Deploy das Edge Functions (se precisar redeployar)
 
 ```bash
-supabase link --project-ref osygkvldmhmjxdanevwq
+supabase link --project-ref mqfgttlpwzaqbnaaixuc
 supabase functions deploy submit-answer
 supabase functions deploy complete-lesson
 supabase functions deploy create-checkout
@@ -97,7 +97,7 @@ supabase functions deploy payment-webhook --no-verify-jwt
 2. Copie o **Access Token de produção** (ou teste, para simular).
 3. Configure como secret: `MERCADOPAGO_ACCESS_TOKEN`.
 4. No painel do Mercado Pago, registre a URL de webhook:
-   `https://osygkvldmhmjxdanevwq.supabase.co/functions/v1/payment-webhook`
+   `https://mqfgttlpwzaqbnaaixuc.supabase.co/functions/v1/payment-webhook`
 
 ## 7. Configurando a avaliação por IA
 

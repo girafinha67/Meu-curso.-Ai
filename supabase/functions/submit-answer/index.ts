@@ -46,7 +46,7 @@ Deno.serve(async (req: Request) => {
       .eq('id', questionId)
       .eq('is_active', true)
       .maybeSingle()
-    if (!question) return json({ error: 'Questão não encontrada.' }, 404)
+    if (!question || question.lesson_id !== lessonId) return json({ error: 'Questão não encontrada.' }, 404)
 
     // Impede reenvio infinito (idempotência simples): se já respondeu, retorna o resultado salvo.
     const { data: existingAnswer } = await admin
@@ -296,7 +296,8 @@ async function evaluateWithAI({ prompt, modelAnswer, criteria, studentAnswer, ma
 
 async function bumpXp(admin: any, userId: string, amount: number) {
   // Incrementa XP de forma segura via RPC atômica (evita race condition de leitura+escrita).
-  await admin.rpc('increment_user_xp', { p_user_id: userId, p_amount: amount }).catch(() => {})
+  const { error } = await admin.rpc('increment_user_xp', { p_user_id: userId, p_amount: amount })
+  if (error) console.error('increment_user_xp:', error)
 }
 
 function arraysEqualAsSets(a: string[], b: string[]) {

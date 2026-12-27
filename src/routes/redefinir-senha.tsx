@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AuthLayout } from '@/components/auth-layout'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useAuth } from '@/hooks/use-auth'
 import { supabase } from '@/lib/supabase'
@@ -21,7 +22,8 @@ function ResetPage() {
   }
 
   return (
-    <main className="mx-auto max-w-sm p-6">
+    <AuthLayout>
+    <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-soft">
       <h1 className="mb-4 text-xl font-bold">Criar nova senha</h1>
       {!loading && !user ? (
         <p>Link inválido ou expirado. <Link to="/recuperar-senha" className="underline">Pedir outro</Link></p>
@@ -34,6 +36,7 @@ function ResetPage() {
       )}
       <p role="status" className="mt-3">{message}</p>
       {done && <Link to="/dashboard" className="underline">Ir para o dashboard</Link>}
-    </main>
+    </div>
+    </AuthLayout>
   )
 }

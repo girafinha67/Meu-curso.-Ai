@@ -50,9 +50,10 @@ export function TrueFalseQuestion({
             <button
               key={opt.id}
               disabled={answered}
+              aria-pressed={isSelected}
               onClick={() => setSelected(opt.id)}
               className={cn(
-                'focus-ring rounded-xl border p-4 text-center text-sm font-medium transition-colors',
+                'focus-ring min-h-[3.25rem] rounded-xl border p-4 text-center text-sm font-medium transition-colors',
                 !showState && isSelected && 'border-primary-600 bg-primary-50',
                 !showState && !isSelected && 'border-border hover:bg-muted/50',
                 showState && isCorrectOpt && 'border-green-300 bg-green-50',
@@ -67,7 +68,7 @@ export function TrueFalseQuestion({
       </div>
 
       {!answered && (
-        <Button className="mt-4" onClick={handleSubmit} disabled={!selected} loading={loading}>
+        <Button className="mt-4 w-full sm:w-auto" onClick={handleSubmit} disabled={!selected} loading={loading}>
           Confirmar resposta
         </Button>
       )}

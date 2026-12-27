@@ -20,9 +20,9 @@ const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
 }
 
 const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
-  sm: 'h-9 px-3 text-sm',
+  sm: 'h-10 px-4 text-sm',
   md: 'h-11 px-5 text-sm',
-  lg: 'h-13 px-7 text-base',
+  lg: 'h-[3.25rem] px-7 text-base',
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(

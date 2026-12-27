@@ -11,10 +11,10 @@ export function FaqSection() {
   if (!faq.length) return null
 
   return (
-    <section className="bg-muted/40 py-20 md:py-28">
+    <section className="bg-muted/40 scroll-mt-16 py-14 md:py-24">
       <div className="container">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Perguntas frequentes</h2>
+          <h2 className="font-display text-balance text-[1.75rem] font-bold leading-tight tracking-tight md:text-4xl">Perguntas frequentes</h2>
         </div>
 
         <div className="mx-auto mt-10 flex max-w-2xl flex-col gap-3">
@@ -22,6 +22,7 @@ export function FaqSection() {
             <div key={i} className="overflow-hidden rounded-2xl border border-border bg-background">
               <button
                 className="focus-ring flex w-full items-center justify-between gap-4 p-5 text-left"
+                aria-expanded={openIndex === i}
                 onClick={() => setOpenIndex(openIndex === i ? null : i)}
               >
                 <span className="font-medium">{item.q}</span>

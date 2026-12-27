@@ -38,8 +38,8 @@ function AdminOrdersPage() {
           <EmptyState title="Nenhuma venda ainda" description="Pedidos aparecerão aqui após o checkout." />
         </div>
       ) : (
-        <div className="mt-8 overflow-x-auto rounded-2xl border border-border">
-          <table className="w-full text-sm">
+        <div className="mt-8 overflow-x-auto rounded-2xl border border-border bg-card shadow-soft">
+          <table className="table-cards w-full text-sm">
             <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
               <tr>
                 <th className="p-4">Cliente</th>
@@ -54,16 +54,16 @@ function AdminOrdersPage() {
                 const status = statusLabels[o.status] ?? statusLabels.pending
                 return (
                   <tr key={o.id} className="border-t border-border">
-                    <td className="p-4">
+                    <td data-label="Cliente" className="p-4"><div className="min-w-0">
                       <p className="font-medium">{o.profiles?.full_name ?? o.customer_name ?? '—'}</p>
-                      <p className="text-xs text-muted-foreground">{o.profiles?.email ?? o.customer_email}</p>
+                      <p className="text-xs text-muted-foreground">{o.profiles?.email ?? o.customer_email}</p></div>
                     </td>
-                    <td className="p-4 font-medium">{formatBRL(o.amount_cents)}</td>
-                    <td className="p-4 capitalize text-muted-foreground">{o.payment_method ?? '—'}</td>
-                    <td className="p-4">
+                    <td data-label="Valor" className="p-4 font-medium">{formatBRL(o.amount_cents)}</td>
+                    <td data-label="Método" className="p-4 capitalize text-muted-foreground">{o.payment_method ?? '—'}</td>
+                    <td data-label="Status" className="p-4">
                       <span className={cn('rounded-full px-2.5 py-1 text-xs font-medium', status.className)}>{status.label}</span>
                     </td>
-                    <td className="p-4 text-muted-foreground">{new Date(o.created_at).toLocaleDateString('pt-BR')}</td>
+                    <td data-label="Data" className="p-4 text-muted-foreground">{new Date(o.created_at).toLocaleDateString('pt-BR')}</td>
                   </tr>
                 )
               })}

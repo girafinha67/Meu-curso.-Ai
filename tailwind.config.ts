@@ -11,6 +11,7 @@ export default {
     },
     extend: {
       colors: {
+        canvas: 'hsl(var(--canvas))',
         border: 'hsl(var(--border))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',

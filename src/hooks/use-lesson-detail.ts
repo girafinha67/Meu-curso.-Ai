@@ -21,7 +21,7 @@ export function useLessonDetail(lessonId: string) {
       // no backend que omite is_correct — ver nota no README sobre RLS.
       const { data: questions, error: questionsError } = await supabase
         .from('questions')
-        .select('*, question_options(id, position, text)')
+        .select('id, lesson_id, position, type, prompt, context, points, is_active, question_options(id, position, text)')
         .eq('lesson_id', lessonId)
         .eq('is_active', true)
         .order('position')

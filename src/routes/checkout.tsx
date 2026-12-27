@@ -51,7 +51,7 @@ function CheckoutPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main className="gradient-hero container flex-1 py-16">
+      <main className="gradient-hero container flex-1 py-8 md:py-16">
         <div className="mx-auto max-w-lg">
           <h1 className="text-center font-display text-2xl font-bold tracking-tight">Finalizar compra</h1>
           <p className="mt-1.5 text-center text-sm text-muted-foreground">Você está a um passo de começar.</p>

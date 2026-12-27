@@ -1,4 +1,3 @@
-import { Users } from 'lucide-react'
 import { useSiteSetting } from '@/hooks/use-site-settings'
 
 const fallbackItems = [
@@ -15,34 +14,20 @@ export function AudienceSection() {
   const items = landing?.audience_items ?? fallbackItems
 
   return (
-    <section className="bg-muted/40 py-20 md:py-28">
-      <div className="container">
-        <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-2 md:items-center">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-primary-50 px-4 py-1.5 text-xs font-medium text-primary-700">
-              <Users className="h-3.5 w-3.5" />
-              Para quem é o curso
-            </span>
-            <h2 className="mt-5 font-display text-3xl font-bold tracking-tight md:text-4xl">
-              Feito para quem está começando
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              {landing?.audience_note ??
-                'Não é necessário ser programador experiente. O curso começa do zero e usa IA como ferramenta principal.'}
-            </p>
-          </div>
-
-          <ul className="flex flex-col gap-3">
-            {items.map((item, i) => (
-              <li key={i} className="flex items-center gap-3 rounded-xl bg-background p-4 shadow-soft">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white">
-                  {i + 1}
-                </span>
-                <span className="text-sm font-medium">{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <section className="bg-muted/40 scroll-mt-16 py-14 md:py-24">
+      <div className="container max-w-3xl">
+        <h2 className="font-display text-balance text-[1.75rem] font-bold leading-tight tracking-tight md:text-4xl">Feito para quem está começando</h2>
+        <p className="mt-3 text-muted-foreground">
+          {landing?.audience_note ??
+            'Não é necessário ser programador experiente. O curso começa do zero e usa IA como ferramenta principal.'}
+        </p>
+        <ul className="mt-6 flex flex-wrap gap-2">
+          {items.map((item, i) => (
+            <li key={i} className="rounded-xl bg-background px-4 py-2.5 text-sm font-medium shadow-soft">
+              {item}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

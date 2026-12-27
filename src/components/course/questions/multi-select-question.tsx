@@ -60,9 +60,10 @@ export function MultiSelectQuestion({
             <button
               key={opt.id}
               disabled={answered}
+              aria-pressed={isSelected}
               onClick={() => toggle(opt.id)}
               className={cn(
-                'focus-ring flex items-center gap-3 rounded-xl border p-4 text-left text-sm transition-colors',
+                'focus-ring min-h-[3.25rem] flex items-center gap-3 rounded-xl border p-4 text-left text-sm transition-colors',
                 !showState && isSelected && 'border-primary-600 bg-primary-50',
                 !showState && !isSelected && 'border-border hover:bg-muted/50',
                 showState && isCorrectOpt && 'border-green-300 bg-green-50',
@@ -85,7 +86,7 @@ export function MultiSelectQuestion({
       </div>
 
       {!answered && (
-        <Button className="mt-4" onClick={handleSubmit} disabled={selected.size === 0} loading={loading}>
+        <Button className="mt-4 w-full sm:w-auto" onClick={handleSubmit} disabled={selected.size === 0} loading={loading}>
           Confirmar resposta
         </Button>
       )}

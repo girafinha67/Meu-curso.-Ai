@@ -1,3 +1,4 @@
+import { applyPrefs, loadPrefs } from '@/lib/preferences'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
@@ -35,3 +36,5 @@ createRoot(document.getElementById('root')!).render(
     <RouterProvider router={router} />
   </StrictMode>,
 )
+
+applyPrefs(loadPrefs())

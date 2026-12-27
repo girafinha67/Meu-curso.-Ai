@@ -1,6 +1,8 @@
+import { BrandLogo } from '@/components/brand-logo'
 import { type ReactNode, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Sparkles, LayoutDashboard, Map as MapIcon, Trophy, User, Award, Settings, LogOut, Menu, X, ShieldCheck, Bell } from 'lucide-react'
+import { LayoutDashboard, Map as MapIcon, Trophy, User, Award, Settings, LogOut, Menu, X, ShieldCheck, Bell } from 'lucide-react'
+import { Avatar } from '@/components/profile/avatar'
 import { useAuth } from '@/hooks/use-auth'
 import { useSiteSetting } from '@/hooks/use-site-settings'
 import { useCourse } from '@/hooks/use-course'
@@ -18,6 +20,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
+  const tabs = [
+    { to: '/dashboard', label: 'Início', icon: LayoutDashboard },
+    { to: '/trilha', label: 'Trilha', icon: MapIcon },
+    { to: '/perfil', label: 'Perfil', icon: User },
+  ] as const
 
   const links = [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -47,14 +54,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-muted/30">
+    <div className="min-h-screen bg-canvas">
       <header className="sticky top-0 z-40 border-b border-border bg-background">
         <div className="container flex h-16 items-center justify-between">
           <Link to="/dashboard" className="flex items-center gap-2 font-semibold">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600 text-white">
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <span className="hidden sm:inline">{general?.platform_name ?? 'SitesIA'}</span>
+            <BrandLogo />
+            <span>{general?.platform_name ?? 'Dex.ai sites'}</span>
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex">
@@ -73,7 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-2">
-            <div className="relative hidden md:block">
+            <div className="relative">
               <button
                 className="focus-ring relative rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
                 onClick={() => setNotifOpen((v) => !v)}
@@ -85,7 +90,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
               </button>
               {notifOpen && (
-                <div className="absolute right-0 z-50 mt-2 w-72 rounded-2xl border border-border bg-card p-2 shadow-elevated">
+                <div className="absolute right-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-card p-2 shadow-elevated">
                   <p className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">Notificações</p>
                   {notifications.length === 0 ? (
                     <p className="px-2 py-3 text-sm text-muted-foreground">Nenhuma notificação por enquanto.</p>
@@ -106,9 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 className="focus-ring flex items-center gap-2 rounded-lg p-1.5 hover:bg-muted"
                 onClick={() => setMenuOpen((v) => !v)}
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-100 text-sm font-semibold text-primary-700">
-                  {profile?.full_name?.[0]?.toUpperCase() ?? '?'}
-                </span>
+                <Avatar url={profile?.avatar_url} name={profile?.full_name} className="h-9 w-9 text-sm" />
                 <span className="max-w-[120px] truncate text-sm font-medium">{profile?.full_name?.split(' ')[0] ?? 'Conta'}</span>
               </button>
               {menuOpen && (
@@ -132,8 +135,16 @@ export function AppShell({ children }: { children: ReactNode }) {
               )}
             </div>
 
-            <div className="flex items-center gap-3 md:hidden">
-              <button className="focus-ring rounded-lg p-2" onClick={() => setOpen((v) => !v)}>
+            <div className="flex items-center gap-1 md:hidden">
+              <Link to="/perfil" aria-label="Meu perfil" className="focus-ring rounded-full p-1">
+                <Avatar url={profile?.avatar_url} name={profile?.full_name} className="h-9 w-9 text-sm" />
+              </Link>
+              <button
+                className="focus-ring rounded-lg p-2.5"
+                onClick={() => setOpen((v) => !v)}
+                aria-expanded={open}
+                aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+              >
                 {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
             </div>
@@ -170,7 +181,26 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main className="container py-8">{children}</main>
+      <main className="container py-6 pb-28 md:py-8">{children}</main>
+
+      <nav
+        aria-label="Navegação principal"
+        className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur md:hidden"
+      >
+        <div className="grid grid-cols-3">
+          {tabs.map((tab) => (
+            <Link
+              key={tab.to}
+              to={tab.to}
+              className="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground [&.active]:text-primary-700"
+              activeProps={{ className: 'active' }}
+            >
+              <tab.icon className="h-5 w-5" />
+              {tab.label}
+            </Link>
+          ))}
+        </div>
+      </nav>
     </div>
   )
 }

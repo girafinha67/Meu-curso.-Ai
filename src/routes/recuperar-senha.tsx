@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AuthLayout } from '@/components/auth-layout'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { KeyRound, CheckCircle2 } from 'lucide-react'
 import { supabase, supabaseConfigured } from '@/lib/supabase'
@@ -42,7 +43,7 @@ function RecoverForm() {
   }
 
   return (
-    <div className="gradient-hero flex min-h-screen items-center justify-center p-4">
+    <AuthLayout>
       <Card className="w-full max-w-sm animate-scale-in">
         <CardHeader className="items-center text-center">
           <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600 text-white">
@@ -87,6 +88,6 @@ function RecoverForm() {
           </p>
         </CardContent>
       </Card>
-    </div>
+    </AuthLayout>
   )
 }

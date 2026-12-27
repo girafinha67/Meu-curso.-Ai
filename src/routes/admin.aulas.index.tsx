@@ -52,7 +52,7 @@ function AdminLessonsPage() {
       ) : (
         <div className="mt-8 flex flex-col gap-3">
           {lessons?.map((lesson) => (
-            <Card key={lesson.id} className="flex items-center gap-4 p-4">
+            <Card key={lesson.id} className="flex flex-wrap items-center gap-3 p-4 md:gap-4">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 font-bold text-primary-700">
                 {lesson.position}
               </span>

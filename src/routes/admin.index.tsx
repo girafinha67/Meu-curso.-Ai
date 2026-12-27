@@ -25,7 +25,7 @@ function AdminDashboard() {
       <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
       <p className="mt-1 text-muted-foreground">Visão geral da plataforma.</p>
 
-      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-8 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <StatsCard label="Total de alunos" value={metrics.totalStudents} icon={Users} />
         <StatsCard label="Alunos ativos" value={metrics.activeStudents} icon={UserCheck} />
         <StatsCard label="Aulas concluídas" value={metrics.completedLessons} icon={CheckCircle2} />

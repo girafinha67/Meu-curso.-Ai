@@ -34,13 +34,13 @@ export const Route = createFileRoute('/dashboard')({
 function StatTile({ icon: Icon, label, value }: { icon: typeof Target; label: string; value: string }) {
   return (
     <Card>
-      <CardContent className="flex items-center gap-3 pt-6">
+      <CardContent className="flex flex-col items-start gap-2 pt-5 sm:flex-row sm:items-center sm:gap-3 md:pt-6">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-700">
           <Icon className="h-5 w-5" />
         </span>
         <div className="min-w-0">
           <p className="text-xs text-muted-foreground">{label}</p>
-          <p className="truncate text-lg font-bold">{value}</p>
+          <p className="truncate font-display text-xl font-bold">{value}</p>
         </div>
       </CardContent>
     </Card>
@@ -114,34 +114,40 @@ function DashboardPage() {
           </p>
         </div>
 
-        <Card className="overflow-hidden border-primary-100 bg-gradient-to-br from-primary-50/60 to-transparent">
-          <CardContent className="flex flex-col gap-4 pt-6 md:flex-row md:items-center md:justify-between">
-            <div className="flex-1">
-              <p className="text-sm font-medium text-muted-foreground">
-                {allDone ? 'Revisar aula' : 'Continue de onde parou'}
-              </p>
-              <p className="mt-1 text-xl font-bold">{nextLesson.title}</p>
-              <div className="mt-3 max-w-sm">
-                <ProgressBar value={percent} />
-                <p className="mt-1.5 text-xs text-muted-foreground">{Math.round(percent)}% do curso concluído</p>
+        <section className="surface-brand rounded-3xl p-5 shadow-elevated md:flex md:items-center md:justify-between md:gap-8 md:p-8">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-primary-100">{allDone ? 'Revisar aula' : 'Continue de onde parou'}</p>
+            <h2 className="mt-1 text-xl font-bold md:text-2xl">{nextLesson.title}</h2>
+            <div className="mt-4 max-w-sm">
+              <div className="h-2.5 overflow-hidden rounded-full bg-white/20">
+                <div className="h-full rounded-full bg-white transition-[width] duration-700" style={{ width: `${Math.min(100, percent)}%` }} />
               </div>
+              <p className="mt-1.5 text-xs text-primary-100">{Math.round(percent)}% do curso concluído</p>
             </div>
-            <Link to="/aula/$lessonId" params={{ lessonId: nextLesson.id }}>
-              <Button size="lg">
-                {allDone ? 'Revisar aula' : 'Continuar aula'}
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+          </div>
+          <Link to="/aula/$lessonId" params={{ lessonId: nextLesson.id }} className="mt-5 block md:mt-0">
+            <Button size="lg" variant="secondary" className="w-full bg-white md:w-auto">
+              {allDone ? 'Revisar aula' : 'Continuar aula'}
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+          </Link>
+        </section>
 
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           <StatTile icon={CheckCircle2} label="Aulas concluídas" value={`${lessonsCompleted}/${lessons.length}`} />
           <StatTile icon={ListChecks} label="Aulas restantes" value={String(lessonsRemaining)} />
           <StatTile icon={Target} label="Nota média" value={(courseProgress?.average_score ?? 0).toFixed(1)} />
           <StatTile icon={Clock} label="Tempo estudado (estimado)" value={`${hoursStudied}h`} />
-          {gamification && <LevelCard xp={xp} levels={gamification.levels} />}
-          {streakData && <StreakCard streak={streakData.streak} last7Days={streakData.last7Days} />}
+          {gamification && (
+            <div className="col-span-2">
+              <LevelCard xp={xp} levels={gamification.levels} />
+            </div>
+          )}
+          {streakData && (
+            <div className="col-span-2">
+              <StreakCard streak={streakData.streak} last7Days={streakData.last7Days} />
+            </div>
+          )}
         </div>
 
         <div>

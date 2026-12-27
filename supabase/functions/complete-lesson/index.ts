@@ -93,7 +93,7 @@ Deno.serve(async (req: Request) => {
       .order('position')
     const { data: allProgress } = await admin
       .from('lesson_progress')
-      .select('lesson_id, completed, score, max_score')
+      .select('lesson_id, completed, completed_at, score, max_score')
       .eq('user_id', user.id)
       .in('lesson_id', (allLessons ?? []).map((l) => l.id))
 
@@ -143,9 +143,12 @@ Deno.serve(async (req: Request) => {
       .eq('course_id', lesson.course_id)
 
     const newAchievements = await checkAndGrantAchievements(admin, user.id, {
-      lessonsCompletedCount,
-      isPerfectQuiz: isPerfect,
-      courseCompleted,
+      courseId: lesson.course_id,
+      lessons_completed: lessonsCompletedCount,
+      perfect_quizzes: completedLessons.filter((p) => p.max_score > 0 && p.score >= p.max_score).length,
+      course_completed: courseCompleted ? 1 : 0,
+      questions_correct: totalCorrect,
+      study_days: new Set(completedLessons.map((p) => String(p.completed_at).slice(0, 10))).size,
     })
 
     if (courseCompleted) {
@@ -179,7 +182,7 @@ async function isLessonAlreadyCompleted(admin: any, userId: string, lessonId: st
 async function checkAndGrantAchievements(
   admin: any,
   userId: string,
-  ctx: { lessonsCompletedCount: number; isPerfectQuiz: boolean; courseCompleted: boolean }
+  ctx: { courseId: string; [key: string]: number | string }
 ) {
   const { data: achievements } = await admin.from('achievements').select('*').eq('is_active', true)
   if (!achievements) return []
@@ -189,12 +192,17 @@ async function checkAndGrantAchievements(
 
   const granted: { id: string; title: string; icon: string }[] = []
 
+  // conquistas de XP por último, para contar o bônus das anteriores
+  achievements.sort((a: any, b: any) => Number(a.condition_type === 'xp_reached') - Number(b.condition_type === 'xp_reached'))
+
   for (const a of achievements) {
     if (earnedIds.has(a.id)) continue
-    let qualifies = false
-    if (a.condition_type === 'lessons_completed' && ctx.lessonsCompletedCount >= a.condition_value) qualifies = true
-    if (a.condition_type === 'perfect_quizzes' && ctx.isPerfectQuiz) qualifies = true
-    if (a.condition_type === 'course_completed' && ctx.courseCompleted) qualifies = true
+    let value = Number(ctx[a.condition_type] ?? 0)
+    if (a.condition_type === 'xp_reached') {
+      const { data } = await admin.from('course_progress').select('xp').eq('user_id', userId).eq('course_id', ctx.courseId).maybeSingle()
+      value = data?.xp ?? 0
+    }
+    const qualifies = value >= a.condition_value
 
     if (qualifies) {
       await admin.from('user_achievements').insert({ user_id: userId, achievement_id: a.id })

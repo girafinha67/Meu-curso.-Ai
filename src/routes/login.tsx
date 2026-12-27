@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { AuthLayout } from '@/components/auth-layout'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { Sparkles, AlertCircle } from 'lucide-react'
+import { AlertCircle } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -31,12 +32,9 @@ function LoginPage() {
   }
 
   return (
-    <div className="gradient-hero flex min-h-screen items-center justify-center p-4">
+    <AuthLayout>
       <Card className="w-full max-w-sm animate-scale-in">
         <CardHeader className="items-center text-center">
-          <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600 text-white">
-            <Sparkles className="h-5 w-5" />
-          </span>
           <CardTitle>Entrar na plataforma</CardTitle>
           <CardDescription>Acesse suas aulas e continue de onde parou.</CardDescription>
         </CardHeader>
@@ -94,6 +92,6 @@ function LoginPage() {
           </p>
         </CardContent>
       </Card>
-    </div>
+    </AuthLayout>
   )
 }

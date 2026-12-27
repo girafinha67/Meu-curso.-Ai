@@ -22,6 +22,9 @@ function loadDB(): LocalDB {
     const raw = localStorage.getItem(DB_KEY)
     if (raw) {
       memoryDB = JSON.parse(raw)
+      // acrescenta conquistas novas a bancos de demonstração já salvos
+      const have = new Set(memoryDB!.achievements.map((a: Row) => a.key))
+      memoryDB!.achievements.push(...buildSeed().achievements.filter((a: Row) => !have.has(a.key)))
       return memoryDB!
     }
   } catch {
@@ -431,9 +434,15 @@ function fnCompleteLesson(db: LocalDB, user: Row, body: any) {
 
   const earned = new Set(db.user_achievements.filter((e) => e.user_id === user.id).map((e) => e.achievement_id))
   const newAchievements: { id: string; title: string; icon: string }[] = []
-  for (const a of db.achievements.filter((x) => x.is_active)) {
+  const perfectCount = progresses.filter((p) => p.max_score > 0 && p.score >= p.max_score).length
+  const correctCount = allAnswers.filter((a) => a.is_correct).length
+  const studyDays = new Set(progresses.map((p) => String(p.completed_at).slice(0, 10))).size
+  // conquistas de XP por último, para contar o bônus das anteriores
+  const ordered = db.achievements.filter((x) => x.is_active).sort((a, b) => Number(a.condition_type === 'xp_reached') - Number(b.condition_type === 'xp_reached'))
+  for (const a of ordered) {
     if (earned.has(a.id)) continue
-    const ok = (a.condition_type === 'lessons_completed' && done >= a.condition_value) || (a.condition_type === 'perfect_quizzes' && perfect) || (a.condition_type === 'course_completed' && courseCompleted)
+    const values: Record<string, number> = { lessons_completed: done, perfect_quizzes: perfectCount, course_completed: courseCompleted ? 1 : 0, questions_correct: correctCount, study_days: studyDays, xp_reached: db.course_progress.find((p) => p.user_id === user.id && p.course_id === lesson.course_id)?.xp ?? 0 }
+    const ok = (values[a.condition_type] ?? 0) >= a.condition_value
     if (ok) {
       db.user_achievements.push({ id: uid(), user_id: user.id, achievement_id: a.id, earned_at: nowIso() })
       if (a.xp_bonus) incrementXp(db, user.id, a.xp_bonus)
@@ -525,11 +534,19 @@ const auth = {
   async resetPasswordForEmail() {
     return { data: {}, error: null }
   },
-  async updateUser({ password }: { password?: string }) {
+  async updateUser({ password, email }: { password?: string; email?: string }) {
     const db = loadDB()
     const u = currentUser(db)
     if (!u) return { data: { user: null }, error: { message: 'Não autenticado' } }
     if (password) u.password = password
+    if (email) {
+      const mail = email.trim().toLowerCase()
+      if (db.auth_users.some((x) => x.id !== u.id && x.email === mail)) return { data: { user: null }, error: { message: 'User already registered' } }
+      u.email = mail
+      const profile = db.profiles.find((p) => p.id === u.id)
+      if (profile) profile.email = mail
+    }
+    notify('USER_UPDATED')
     saveDB()
     return { data: { user: toSession(u)!.user }, error: null }
   },

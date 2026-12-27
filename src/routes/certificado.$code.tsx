@@ -1,6 +1,7 @@
+import { BrandLogo } from '@/components/brand-logo'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { Award, CheckCircle2, XCircle } from 'lucide-react'
+import { CheckCircle2, XCircle } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { Navbar } from '@/components/landing/navbar'
 import { Footer } from '@/components/landing/footer'
@@ -25,22 +26,20 @@ function CertificatePage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main className="container flex-1 py-16">
+      <main className="container flex-1 py-8 md:py-16">
         <div className="mx-auto max-w-lg">
           {isLoading ? (
             <LoadingState label="Verificando certificado..." />
           ) : data ? (
-            <div className="rounded-3xl border-2 border-primary-200 bg-gradient-to-b from-primary-50 to-background p-8 text-center">
-              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary-600 text-white">
-                <Award className="h-8 w-8" />
-              </span>
+            <div className="rounded-3xl border-2 border-primary-200 bg-gradient-to-b from-primary-50 to-background p-6 shadow-elevated md:p-10 text-center">
+              <BrandLogo className="mx-auto h-28 w-28" />
               <p className="mt-4 flex items-center justify-center gap-1.5 text-sm font-medium text-success">
                 <CheckCircle2 className="h-4 w-4" /> Certificado válido
               </p>
               <h1 className="mt-3 text-2xl font-bold">{data.student_name}</h1>
               <p className="mt-1 text-muted-foreground">concluiu o curso</p>
               <p className="text-lg font-semibold text-primary-700">{data.course_title}</p>
-              <div className="mt-6 flex justify-center gap-8 border-t border-border pt-6 text-sm">
+              <div className="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-4 border-t border-border pt-6 text-sm">
                 <div>
                   <p className="text-muted-foreground">Carga horária</p>
                   <p className="font-semibold">{data.hours_load}h</p>

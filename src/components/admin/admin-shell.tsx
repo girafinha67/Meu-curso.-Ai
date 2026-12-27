@@ -1,3 +1,4 @@
+import { BrandLogo } from '@/components/brand-logo'
 import { type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
@@ -9,7 +10,6 @@ import {
   Settings,
   Award,
   ArrowLeft,
-  Sparkles,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -25,12 +25,10 @@ const links = [
 
 export function AdminShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-muted/30">
-      <aside className="hidden w-64 shrink-0 border-r border-border bg-background md:block">
+    <div className="flex min-h-screen bg-canvas">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-border bg-background md:block">
         <div className="flex h-16 items-center gap-2 border-b border-border px-6 font-semibold">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600 text-white">
-            <Sparkles className="h-4 w-4" />
-          </span>
+          <BrandLogo />
           Admin
         </div>
         <nav className="flex flex-col gap-1 p-3">
@@ -55,22 +53,30 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1 overflow-x-hidden">
-        <div className="border-b border-border bg-background p-4 md:hidden">
+      <main className="min-w-0 flex-1">
+        <div className="sticky top-0 z-30 border-b border-border bg-background p-3 md:hidden">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="font-display font-semibold">Admin</span>
+            <Link to="/dashboard" className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <ArrowLeft className="h-4 w-4" /> Voltar ao site
+            </Link>
+          </div>
           <div className="flex gap-2 overflow-x-auto">
             {links.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
-                className={cn('shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted [&.active]:bg-primary-50 [&.active]:text-primary-700')}
+                activeOptions={{ exact: 'exact' in link }}
+                className={cn('flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3.5 py-2 text-sm font-medium text-muted-foreground hover:bg-muted [&.active]:bg-primary-50 [&.active]:text-primary-700')}
                 activeProps={{ className: 'active' }}
               >
+                <link.icon className="h-4 w-4" />
                 {link.label}
               </Link>
             ))}
           </div>
         </div>
-        <div className="p-6 md:p-8">{children}</div>
+        <div className="mx-auto max-w-6xl p-4 pb-12 md:p-8">{children}</div>
       </main>
     </div>
   )

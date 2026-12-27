@@ -18,7 +18,7 @@ export function LessonCard({ lesson, progress, locked }: LessonCardProps) {
   const content = (
     <Card
       className={cn(
-        'flex items-center gap-4 p-5 transition-all',
+        'flex items-center gap-3 p-4 transition-all md:gap-4 md:p-5',
         !locked && 'hover:-translate-y-0.5 hover:shadow-md',
         locked && 'opacity-60'
       )}
@@ -32,7 +32,7 @@ export function LessonCard({ lesson, progress, locked }: LessonCardProps) {
         {locked ? <Lock className="h-5 w-5" /> : completed ? <CheckCircle2 className="h-5 w-5" /> : lesson.position}
       </span>
 
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         <p className="font-semibold">{lesson.title}</p>
         <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{lesson.description}</p>
         {!locked && percent > 0 && !completed && (

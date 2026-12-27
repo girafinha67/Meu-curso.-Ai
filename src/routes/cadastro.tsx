@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { AuthLayout } from '@/components/auth-layout'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { Sparkles, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -53,7 +54,7 @@ function SignupPage() {
 
   if (needsConfirmation) {
     return (
-      <div className="gradient-hero flex min-h-screen items-center justify-center p-4">
+      <AuthLayout>
         <Card className="w-full max-w-sm text-center animate-scale-in">
           <CardContent className="flex flex-col items-center gap-3 pt-6">
             <CheckCircle2 className="h-10 w-10 text-success" />
@@ -63,17 +64,14 @@ function SignupPage() {
             </CardDescription>
           </CardContent>
         </Card>
-      </div>
+      </AuthLayout>
     )
   }
 
   return (
-    <div className="gradient-hero flex min-h-screen items-center justify-center p-4">
+    <AuthLayout>
       <Card className="w-full max-w-sm animate-scale-in">
         <CardHeader className="items-center text-center">
-          <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600 text-white">
-            <Sparkles className="h-5 w-5" />
-          </span>
           <CardTitle>Criar sua conta</CardTitle>
           <CardDescription>Comece a aprender a criar e vender sites com IA.</CardDescription>
         </CardHeader>
@@ -132,6 +130,6 @@ function SignupPage() {
           </p>
         </CardContent>
       </Card>
-    </div>
+    </AuthLayout>
   )
 }

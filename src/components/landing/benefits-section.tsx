@@ -25,10 +25,10 @@ const benefits = [
 
 export function BenefitsSection() {
   return (
-    <section className="py-20 md:py-28">
+    <section className="scroll-mt-16 py-14 md:py-24">
       <div className="container">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Por que estudar aqui</h2>
+          <h2 className="font-display text-balance text-[1.75rem] font-bold leading-tight tracking-tight md:text-4xl">Por que estudar aqui</h2>
         </div>
 
         <div className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-5 sm:grid-cols-2">

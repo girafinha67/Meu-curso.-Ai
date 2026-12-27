@@ -30,8 +30,8 @@ function AdminStudentsPage() {
           <EmptyState title="Nenhum aluno ainda" description="Assim que alguém se cadastrar, aparecerá aqui." />
         </div>
       ) : (
-        <div className="mt-8 overflow-x-auto rounded-2xl border border-border">
-          <table className="w-full text-sm">
+        <div className="mt-8 overflow-x-auto rounded-2xl border border-border bg-card shadow-soft">
+          <table className="table-cards w-full text-sm">
             <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
               <tr>
                 <th className="p-4">Nome</th>
@@ -46,15 +46,15 @@ function AdminStudentsPage() {
                 const progress = s.course_progress?.[0]
                 return (
                   <tr key={s.id} className="border-t border-border">
-                    <td className="p-4 font-medium">{s.full_name || '—'}</td>
-                    <td className="p-4 text-muted-foreground">{s.email}</td>
-                    <td className="p-4">
+                    <td data-label="Nome" className="p-4 font-medium">{s.full_name || '—'}</td>
+                    <td data-label="E-mail" className="p-4 text-muted-foreground">{s.email}</td>
+                    <td data-label="Progresso" className="p-4">
                       <div className="w-32">
                         <ProgressBar value={progress?.percent ?? 0} size="sm" />
                       </div>
                     </td>
-                    <td className="p-4">{progress?.xp ?? 0}</td>
-                    <td className="p-4">{progress?.level ?? 1}</td>
+                    <td data-label="XP" className="p-4">{progress?.xp ?? 0}</td>
+                    <td data-label="Nível" className="p-4">{progress?.level ?? 1}</td>
                   </tr>
                 )
               })}

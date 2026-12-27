@@ -11,6 +11,7 @@ import { TestimonialsSection } from '@/components/landing/testimonials-section'
 import { FaqSection } from '@/components/landing/faq-section'
 import { SecuritySection } from '@/components/landing/security-section'
 import { PricingCtaSection } from '@/components/landing/pricing-cta-section'
+import { StickyCta } from '@/components/landing/sticky-cta'
 
 /**
  * Composição completa da landing page. Usada tanto pela rota "/" quanto
@@ -34,7 +35,10 @@ export function LandingPage() {
         <SecuritySection />
         <PricingCtaSection />
       </main>
-      <Footer />
+      <div className="pb-20 md:pb-0">
+        <Footer />
+      </div>
+      <StickyCta />
     </div>
   )
 }

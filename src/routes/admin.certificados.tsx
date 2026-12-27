@@ -29,8 +29,8 @@ function AdminCertificatesPage() {
           <EmptyState title="Nenhum certificado emitido ainda" />
         </div>
       ) : (
-        <div className="mt-8 overflow-x-auto rounded-2xl border border-border">
-          <table className="w-full text-sm">
+        <div className="mt-8 overflow-x-auto rounded-2xl border border-border bg-card shadow-soft">
+          <table className="table-cards w-full text-sm">
             <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
               <tr>
                 <th className="p-4">Aluno</th>
@@ -41,9 +41,9 @@ function AdminCertificatesPage() {
             <tbody>
               {certificates.map((c: any) => (
                 <tr key={c.id} className="border-t border-border">
-                  <td className="p-4 font-medium">{c.student_name}</td>
-                  <td className="p-4 font-mono">{c.code}</td>
-                  <td className="p-4 text-muted-foreground">{new Date(c.issued_at).toLocaleDateString('pt-BR')}</td>
+                  <td data-label="Aluno" className="p-4 font-medium">{c.student_name}</td>
+                  <td data-label="Código" className="p-4 font-mono">{c.code}</td>
+                  <td data-label="Emitido em" className="p-4 text-muted-foreground">{new Date(c.issued_at).toLocaleDateString('pt-BR')}</td>
                 </tr>
               ))}
             </tbody>

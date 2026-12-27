@@ -156,7 +156,7 @@ function LessonPage({ lessonId }: { lessonId: string }) {
   return (
     <AppShell>
       {xpToast != null && (
-        <div className="fixed right-4 top-20 z-50 flex animate-toast-in items-center gap-1.5 rounded-full bg-card px-4 py-2.5 shadow-elevated">
+        <div className="fixed right-4 top-20 border border-accent-100 z-50 flex animate-toast-in items-center gap-1.5 rounded-full bg-card px-4 py-2.5 shadow-elevated">
           <Sparkles className="h-4 w-4 text-accent-500" />
           <span className="text-sm font-semibold">+{xpToast} XP</span>
         </div>
@@ -172,7 +172,7 @@ function LessonPage({ lessonId }: { lessonId: string }) {
             <p className="text-xs font-semibold uppercase tracking-wide text-primary-600">
               {course?.title ? `${course.title} · ` : ''}Aula {lesson.position} de {allLessons?.length ?? 7}
             </p>
-            <h1 className="font-display text-2xl font-bold tracking-tight">{lesson.title}</h1>
+            <h1 className="font-display text-2xl font-bold tracking-tight md:text-3xl">{lesson.title}</h1>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
               <Clock className="h-3.5 w-3.5" /> {lesson.duration_minutes} min
             </p>
@@ -202,8 +202,8 @@ function LessonPage({ lessonId }: { lessonId: string }) {
           <LessonSidebar activeSection="conteudo" />
         </div>
 
-        <div className="min-w-0 flex-1">
-          <section id="introducao" className="mb-10">
+        <div className="min-w-0 flex-1 rounded-3xl md:border md:border-border md:bg-card md:p-8 md:shadow-soft">
+          <section id="introducao" className="mb-10 scroll-mt-20">
             {lesson.objectives?.length > 0 && (
               <div className="rounded-2xl border border-border bg-muted/30 p-5">
                 <p className="mb-2 text-sm font-semibold">Objetivos desta aula</p>
@@ -218,14 +218,14 @@ function LessonPage({ lessonId }: { lessonId: string }) {
             )}
           </section>
 
-          <section id="conteudo" className="flex flex-col gap-6">
+          <section id="conteudo" className="scroll-mt-20 leading-relaxed flex flex-col gap-6">
             {blocks.map((block) => (
               <LessonBlockRenderer key={block.id} block={block} />
             ))}
           </section>
 
           {questions.length > 0 && (
-            <section id="exercicios" className="mt-12">
+            <section id="exercicios" className="scroll-mt-20 mt-12">
               <h2 className="mb-1 text-xl font-bold">Exercícios</h2>
               <p className="mb-6 text-sm text-muted-foreground">
                 Responda para consolidar o aprendizado e liberar a próxima aula.
@@ -247,7 +247,7 @@ function LessonPage({ lessonId }: { lessonId: string }) {
             </section>
           )}
 
-          <section id="conclusao" className="mt-12">
+          <section id="conclusao" className="scroll-mt-20 mt-12">
             {lesson.conclusion && (
               <div className="rounded-2xl border border-primary-100 bg-primary-50/50 p-6">
                 <p className="mb-2 text-sm font-semibold text-primary-700">Conclusão</p>

@@ -36,7 +36,7 @@ export function Quiz({
         const alreadyAnswered = !!previous || justAnswered.has(question.id)
 
         return (
-          <div key={question.id} className="rounded-2xl border border-border bg-card p-5 md:p-6">
+          <div key={question.id} className="rounded-2xl border border-border bg-card p-4 shadow-soft md:p-6">
             <div className="mb-3 flex items-center gap-2">
               <Badge variant="neutral">
                 Questão {i + 1} de {questions.length}
