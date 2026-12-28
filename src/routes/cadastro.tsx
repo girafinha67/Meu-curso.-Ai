@@ -35,7 +35,7 @@ function SignupPage() {
       password,
       options: {
         data: { full_name: fullName },
-        emailRedirectTo: `${import.meta.env.VITE_APP_URL || window.location.origin}/dashboard`,
+        emailRedirectTo: `${import.meta.env.VITE_APP_URL || window.location.origin}/email-confirmado`,
       },
     })
     setLoading(false)
