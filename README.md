@@ -4,7 +4,7 @@ Plataforma completa (frontend + backend + banco de dados + auth + pagamento +
 IA + painel admin) para vender e hospedar um curso online.
 
 **Stack:** Vite + React 19 + TanStack Router/Start + Tailwind CSS + Supabase
-(Postgres, Auth, Edge Functions) + Mercado Pago.
+(Postgres, Auth, Edge Functions) + PromissePay.
 
 ## Estado atual
 
@@ -48,9 +48,7 @@ Configure em Supabase Dashboard → Project Settings → Edge Functions → Secr
 | `SUPABASE_URL` | já configurada automaticamente pelo Supabase | sim (auto) |
 | `SUPABASE_SERVICE_ROLE_KEY` | já configurada automaticamente pelo Supabase | sim (auto) |
 | `AI_API_KEY` | avaliação de respostas abertas por IA (usamos a API da Anthropic no código; troque o endpoint em `submit-answer/index.ts` se preferir outro provedor) | não — sem ela, cai em fallback amigável |
-| `MERCADOPAGO_ACCESS_TOKEN` | criar cobranças Pix/cartão | não — sem ela, checkout retorna erro amigável |
-| `MERCADOPAGO_WEBHOOK_SECRET` | (opcional) validar assinatura do webhook, se você implementar essa checagem extra | não |
-| `APP_URL` | URL pública do seu site, usada nos back_urls do Mercado Pago | recomendada em produção |
+| `PROMISSEPAY_API_KEY` | criar e conferir cobranças PIX | não — sem ela, checkout retorna erro amigável |
 
 **Nunca** coloque essas chaves no código ou no `.env` do frontend.
 
@@ -91,13 +89,13 @@ supabase functions deploy create-checkout
 supabase functions deploy payment-webhook --no-verify-jwt
 ```
 
-## 6. Configurando o pagamento (Mercado Pago)
+## 6. Configurando o pagamento (PromissePay, PIX)
 
-1. Crie uma conta/aplicação em https://www.mercadopago.com.br/developers
-2. Copie o **Access Token de produção** (ou teste, para simular).
-3. Configure como secret: `MERCADOPAGO_ACCESS_TOKEN`.
-4. No painel do Mercado Pago, registre a URL de webhook:
-   `https://mqfgttlpwzaqbnaaixuc.supabase.co/functions/v1/payment-webhook`
+1. Crie uma conta em https://promisse.com.br
+2. Gere uma chave de API `sk_live_...` com as permissões `payments.create` e `payments.read`.
+3. No Supabase, em *Edge Functions → Secrets*, crie `PROMISSEPAY_API_KEY`.
+
+O endereço do webhook é enviado junto com cada cobrança; não precisa cadastrar.
 
 ## 7. Configurando a avaliação por IA
 
@@ -134,7 +132,7 @@ variáveis de ambiente da hospedagem, aponte o domínio e ative HTTPS
 - RLS ativado em todas as tabelas sensíveis.
 - Liberação de acesso ao curso só acontece após confirmação **server-side**
   do pagamento (webhook), nunca por confirmação vinda do navegador.
-- Nenhuma chave secreta (`AI_API_KEY`, `MERCADOPAGO_ACCESS_TOKEN`,
+- Nenhuma chave secreta (`AI_API_KEY`, `PROMISSEPAY_API_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`) é usada ou exposta no frontend.
 
 ---
@@ -150,4 +148,4 @@ Esta versão roda como site estático (Vite + TanStack Router), sem servidor Nod
    - `VITE_APP_URL` (opcional — sem ela usa o domínio atual)
 3. Deploy. O `vercel.json` já faz o rewrite de todas as rotas para `index.html`.
 4. No Supabase → *Authentication → URL Configuration*, adicione o domínio da Vercel em **Site URL** e **Redirect URLs** (senão cadastro e recuperação de senha não redirecionam certo).
-5. Secrets de IA e Mercado Pago continuam no **Supabase** (Edge Functions), não na Vercel. Atualize no Mercado Pago/`APP_URL` o domínio novo.
+5. Secrets de IA e PromissePay continuam no **Supabase** (Edge Functions), não na Vercel.

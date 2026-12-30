@@ -6,7 +6,7 @@ export function SecuritySection() {
   const { data: general } = useSiteSetting('general')
 
   const points = [
-    { icon: Lock, title: 'Pagamento seguro', description: 'Processado pelo Mercado Pago (Pix ou cartão).' },
+    { icon: Lock, title: 'Pagamento seguro', description: 'Processado pela PromissePay, via Pix.' },
     { icon: Zap, title: 'Acesso imediato', description: 'Liberado assim que o pagamento é confirmado.' },
     {
       icon: LifeBuoy,

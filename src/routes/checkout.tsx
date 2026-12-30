@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createFileRoute, Navigate } from '@tanstack/react-router'
-import { ShieldCheck, AlertCircle, CreditCard, QrCode, CheckCircle2, Zap } from 'lucide-react'
+import { ShieldCheck, AlertCircle, QrCode, CheckCircle2, Copy, Zap } from 'lucide-react'
 import { Navbar } from '@/components/landing/navbar'
 import { Footer } from '@/components/landing/footer'
 import { Button } from '@/components/ui/button'
@@ -13,6 +13,8 @@ import { formatBRL } from '@/lib/utils'
 
 const BASE_INCLUDED_ITEMS = ['Exercícios com feedback de IA', 'Certificado de conclusão', 'Acesso imediato após a confirmação']
 
+type Charge = { orderId: string; copyPaste: string; qrCode: string; expiresAt: string }
+
 export const Route = createFileRoute('/checkout')({
   component: CheckoutPage,
 })
@@ -24,6 +26,32 @@ function CheckoutPage() {
   const { data: isEnrolled } = useIsEnrolled(course?.id)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [charge, setCharge] = useState<Charge | null>(null)
+  const [copied, setCopied] = useState(false)
+
+  // Enquanto o PIX está na tela, pergunta ao servidor se já foi pago.
+  useEffect(() => {
+    if (!charge) return
+    let stopped = false
+    let timer: ReturnType<typeof setTimeout>
+    async function check() {
+      const { data } = await supabase.functions.invoke('create-checkout', { body: { orderId: charge!.orderId } })
+      if (stopped) return
+      if (data?.status === 'paid') {
+        window.location.href = '/sucesso'
+      } else if (data?.status === 'failed' || Date.now() > Date.parse(charge!.expiresAt) + 120_000) {
+        setCharge(null)
+        setError('Esse PIX venceu. Gere um novo.')
+      } else {
+        timer = setTimeout(check, 6000)
+      }
+    }
+    timer = setTimeout(check, 6000)
+    return () => {
+      stopped = true
+      clearTimeout(timer)
+    }
+  }, [charge])
 
   if (!loading && !user) {
     return <Navigate to="/login" />
@@ -40,11 +68,23 @@ function CheckoutPage() {
     setSubmitting(false)
 
     if (error || data?.error) {
-      setError(data?.error ?? 'Não foi possível iniciar o pagamento. Tente novamente.')
+      // Em respostas de erro a mensagem vem dentro de error.context.
+      const body = await (error as { context?: Response } | null)?.context?.json?.().catch(() => null)
+      setError(data?.error ?? body?.error ?? 'Não foi possível iniciar o pagamento. Tente novamente.')
       return
     }
-    if (data?.checkoutUrl) {
-      window.location.href = data.checkoutUrl
+    if (data?.copyPaste) setCharge(data as Charge)
+    else if (data?.checkoutUrl) window.location.href = data.checkoutUrl
+    else if (data?.alreadyEnrolled) window.location.href = '/dashboard'
+  }
+
+  async function copyPix() {
+    try {
+      await navigator.clipboard.writeText(charge!.copyPaste)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    } catch {
+      setError('Não deu para copiar. Selecione o código e copie manualmente.')
     }
   }
 
@@ -91,9 +131,6 @@ function CheckoutPage() {
                 <span className="flex items-center gap-1.5">
                   <QrCode className="h-4 w-4" /> Pix
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <CreditCard className="h-4 w-4" /> Cartão
-                </span>
               </div>
 
               {error && (
@@ -103,13 +140,30 @@ function CheckoutPage() {
                 </div>
               )}
 
-              <Button size="lg" className="mt-6 w-full" onClick={handleCheckout} loading={submitting}>
-                <Zap className="h-4 w-4" />
-                Garantir meu acesso
-              </Button>
+              {charge ? (
+                <div className="mt-6 flex flex-col items-center gap-3 text-center">
+                  <p className="text-sm font-medium">Pague com o app do seu banco</p>
+                  {charge.qrCode && (
+                    <img src={charge.qrCode} alt="QR Code do PIX" className="h-56 w-56 rounded-xl border border-border bg-white p-2" />
+                  )}
+                  <p className="w-full select-all break-all rounded-xl bg-muted p-3 text-left text-xs">{charge.copyPaste}</p>
+                  <Button size="lg" className="w-full" onClick={copyPix}>
+                    <Copy className="h-4 w-4" />
+                    {copied ? 'Código copiado!' : 'Copiar código PIX'}
+                  </Button>
+                  <p role="status" className="text-xs text-muted-foreground">
+                    Aguardando o pagamento. Esta tela avança sozinha quando ele for confirmado.
+                  </p>
+                </div>
+              ) : (
+                <Button size="lg" className="mt-6 w-full" onClick={handleCheckout} loading={submitting}>
+                  <Zap className="h-4 w-4" />
+                  Garantir meu acesso
+                </Button>
+              )}
 
               <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-                <ShieldCheck className="h-3.5 w-3.5" /> Pagamento processado com segurança pelo Mercado Pago
+                <ShieldCheck className="h-3.5 w-3.5" /> Pagamento processado com segurança pela PromissePay
               </p>
             </CardContent>
           </Card>

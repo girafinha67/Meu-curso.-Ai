@@ -27,7 +27,7 @@ function AdminOrdersPage() {
   return (
     <AdminShell>
       <h1 className="text-2xl font-bold tracking-tight">Vendas</h1>
-      <p className="mt-1 text-muted-foreground">Pedidos e pagamentos processados via Pix e cartão.</p>
+      <p className="mt-1 text-muted-foreground">Pedidos e pagamentos processados via Pix.</p>
 
       {isLoading ? (
         <div className="mt-8">
