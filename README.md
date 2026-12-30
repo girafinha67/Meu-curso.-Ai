@@ -95,7 +95,8 @@ supabase functions deploy payment-webhook --no-verify-jwt
 2. Gere uma chave de API `sk_live_...` com as permissões `payments.create` e `payments.read`.
 3. No Supabase, em *Edge Functions → Secrets*, crie `PROMISSEPAY_API_KEY`.
 
-O endereço do webhook é enviado junto com cada cobrança; não precisa cadastrar.
+4. No painel da PromissePay, cadastre o webhook:
+   `https://mqfgttlpwzaqbnaaixuc.supabase.co/functions/v1/payment-webhook`
 
 ## 7. Configurando a avaliação por IA
 

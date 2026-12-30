@@ -96,10 +96,8 @@ Deno.serve(async (req: Request) => {
 
     let charge
     try {
-      const tx = await promisse(apiKey, '/transactions', {
-        amount: course.price_cents,
-        webhook: `${Deno.env.get('SUPABASE_URL')}/functions/v1/payment-webhook`,
-      })
+      // Só o valor: o aviso automático é cadastrado no painel da PromissePay.
+      const tx = await promisse(apiKey, '/transactions', { amount: course.price_cents })
       if (!tx.id || !tx.copyPaste) throw new Error('resposta incompleta da PromissePay')
       const qr = String(tx.qrCodeBase64 ?? '')
       charge = {
